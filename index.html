@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Role-play Builder — VelocityPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'Source Sans Pro', sans-serif; background: #0F1117; display: flex; align-items: stretch; }
+
+.app { flex: 1; max-width: 1280px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+
+/* Header */
+.app-header { height: 52px; background: #1E2533; display: flex; align-items: center; padding: 0 20px; gap: 12px; flex-shrink: 0; border-bottom: 1px solid #2D3748; }
+.hdr-icon { width: 34px; height: 34px; background: #3B82F6; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; flex-shrink: 0; }
+.hdr-info { flex: 1; }
+.hdr-title { font-size: 14px; font-weight: 600; color: #fff; line-height: 1.2; }
+.hdr-sub   { font-size: 11px; color: #9CA3AF; }
+.hdr-saved { font-size: 12px; color: #6B7280; }
+.hdr-done  { background: #fff; color: #111827; border: none; border-radius: 4px; padding: 6px 18px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; }
+.hdr-done:hover { background: #F3F4F6; }
+
+/* Body */
+.app-body { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.screen { display: none; flex: 1; min-height: 0; min-width: 0; }
+.screen.active { display: flex; }
+
+/* ── Setup ── */
+.setup-side { width: 88px; background: #6B7A8D; flex-shrink: 0; }
+.setup-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.step-bar { padding: 14px 36px 12px; border-bottom: 1px solid #E5E7EB; background: #fff; flex-shrink: 0; }
+.step-bar-top { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; line-height: 1; }
+.step-bar-icon { color: #3B82F6; font-size: 18px; display: flex; align-items: center; }
+.step-bar-label { font-size: 15px; font-weight: 600; color: #111827; }
+.step-progress { width: 152px; height: 4px; background: #E5E7EB; border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+.step-progress-fill { height: 100%; background: #0065FF; border-radius: 2px; display: block; }
+.step-count { font-size: 11px; color: #6B7280; }
+.setup-scroll { flex: 1; min-height: 0; overflow-y: auto; background: #fff; }
+.setup-scroll::-webkit-scrollbar { width: 4px; }
+.setup-scroll::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 2px; }
+.setup-body { max-width: 640px; margin: 0 auto; padding: 28px 24px 24px; }
+.ground-wrap { display: flex; justify-content: center; margin-bottom: 16px; }
+.ground-pill { display: inline-flex; align-items: center; gap: 6px; background: #EEF4FF; border: 1px solid #BFDBFE; border-radius: 20px; padding: 5px 14px; font-size: 11px; }
+.ground-dim  { color: #6B7280; }
+.ground-sep  { color: #BFDBFE; }
+.ground-item { color: #1D4ED8; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+.ground-item i { font-size: 12px; }
+.ground-edit { background: none; border: none; color: #9CA3AF; font-size: 10px; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; margin-left: 4px; padding: 0; }
+.ground-edit:hover { color: #6B7280; text-decoration: underline; }
+.wizard-heading { font-size: 24px; font-weight: 600; color: #111827; text-align: center; margin-bottom: 6px; }
+.wizard-sub     { font-size: 14px; color: #6B7280; text-align: center; margin-bottom: 20px; }
+.wizard-textarea { width: 100%; border: 1px solid #D1D5DB; border-radius: 6px; padding: 12px 14px; font-size: 14px; color: #111827; resize: none; font-family: 'Source Sans Pro', sans-serif; line-height: 1.6; }
+.wizard-textarea:focus { outline: none; border-color: #0065FF; box-shadow: 0 0 0 3px rgba(0,101,255,0.08); }
+.wizard-textarea::placeholder { color: #9CA3AF; }
+.scenario-label { font-size: 14px; font-weight: 600; color: #111827; margin: 20px 0 12px; }
+.scenario-grid  { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.scenario-card  { border: 1px solid #D1D5DB; border-radius: 8px; padding: 14px 14px 12px; cursor: pointer; background: #fff; }
+.scenario-card:hover    { border-color: #93C5FD; }
+.scenario-card.selected { border-color: #0065FF; background: #EFF6FF; }
+.scenario-name { font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 4px; }
+.scenario-desc { font-size: 12px; color: #6B7280; line-height: 1.45; }
+.stage-section { margin-top: 20px; padding-bottom: 4px; }
+.stage-label   { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.stage-opt-txt { font-size: 11px; color: #9CA3AF; font-weight: 400; }
+.stage-pills   { display: flex; gap: 7px; flex-wrap: wrap; }
+.stage-pill    { border: 1px solid #D1D5DB; border-radius: 20px; padding: 5px 14px; font-size: 12px; color: #374151; cursor: pointer; background: #fff; }
+.stage-pill:hover    { border-color: #93C5FD; }
+.stage-pill.selected { border-color: #0065FF; background: #EFF6FF; color: #1D4ED8; font-weight: 600; }
+.setup-footer { background: #fff; border-top: 1px solid #E5E7EB; padding: 12px 28px; display: flex; justify-content: flex-end; align-items: center; gap: 14px; flex-shrink: 0; }
+.btn-ghost   { background: none; border: none; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 0; }
+.btn-ghost:hover { color: #111827; }
+.btn-primary { background: #0065FF; color: #fff; border: none; border-radius: 4px; padding: 8px 20px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; }
+.btn-primary:hover { background: #0052CC; }
+
+/* ── Editor shared ── */
+.editor-side { width: 152px; background: #6B7A8D; padding: 24px 0 24px 22px; flex-shrink: 0; display: flex; flex-direction: column; }
+.step-item   { display: flex; gap: 10px; }
+.step-marker { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.step-dot    { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; transition: background 0.2s; }
+.step-dot.done { background: #22C55E; color: #fff; }
+.step-dot.todo { background: transparent; border: 2px solid #9CA3AF; }
+.step-line   { width: 0; border-left: 1.5px dashed #9CA3AF; min-height: 24px; flex: 1; margin: 2px 0; }
+.step-text   { padding-top: 2px; }
+.step-name   { font-size: 11px; color: #E5E7EB; line-height: 1.3; }
+.step-note   { font-size: 10px; color: #9CA3AF; margin-top: 1px; }
+.editor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ctx-strip   { background: #fff; border-bottom: 1px solid #E5E7EB; padding: 8px 22px; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.ctx-label   { font-size: 11px; color: #9CA3AF; margin-right: 2px; }
+.ctx-pill    { display: inline-flex; align-items: center; gap: 3px; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 4px; padding: 2px 9px; font-size: 11px; color: #374151; font-weight: 600; }
+.ctx-pill i  { font-size: 12px; color: #6B7280; }
+.editor-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 66px; background: #F3F4F6; display: flex; flex-direction: column; gap: 10px; }
+.editor-scroll::-webkit-scrollbar { width: 4px; }
+.editor-scroll::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 2px; }
+.group-label { font-size: 12px; color: #9CA3AF; padding: 4px 2px 2px; display: flex; align-items: center; gap: 7px; }
+
+/* ── Section cards ── */
+.section-card { background: #fff; border-radius: 8px; border: 1px solid #E5E7EB; }
+.section-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 15px 20px; cursor: pointer; user-select: none; gap: 12px; border-radius: 8px; }
+.section-header:hover { background: #FAFAFA; border-radius: 8px 8px 0 0; }
+.section-card:has(.section-body.open) .section-header { border-radius: 8px 8px 0 0; }
+.section-header-left  { flex: 1; min-width: 0; }
+.section-title  { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 3px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.section-desc   { font-size: 12px; color: #6B7280; line-height: 1.4; }
+.section-toggle { color: #6B7280; font-size: 18px; flex-shrink: 0; margin-top: 3px; }
+.section-body   { display: none; padding: 0 20px 20px; border-top: 1px solid #E5E7EB; }
+.section-body.open { display: block; }
+.section-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.aura-hint { font-size: 11px; color: #7C3AED; white-space: nowrap; }
+
+/* Badges */
+.badge-new      { background: #DBEAFE; color: #1D4ED8; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 600; }
+.badge-optional { background: #F3F4F6; color: #6B7280;  border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 600; }
+.badge-required { background: #FEF2F2; color: #DC2626;  border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 600; }
+
+/* Section internals */
+.sub-heading { font-size: 13px; font-weight: 600; color: #111827; margin: 14px 0 4px; }
+.sub-desc    { font-size: 12px; color: #6B7280; margin-bottom: 10px; }
+.field-label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 4px; }
+.field-req   { color: #EF4444; margin-left: 1px; }
+.field-note  { font-size: 10px; color: #9CA3AF; font-weight: 400; font-style: italic; margin-left: 3px; }
+.form-input  { width: 100%; height: 34px; border: 1px solid #D1D5DB; border-radius: 4px; padding: 0 10px; font-size: 13px; color: #111827; font-family: 'Source Sans Pro', sans-serif; }
+.form-input:focus { outline: none; border-color: #0065FF; }
+.form-select { width: 100%; height: 34px; border: 1px solid #D1D5DB; border-radius: 4px; padding: 0 8px; font-size: 13px; color: #111827; background: #fff; font-family: 'Source Sans Pro', sans-serif; }
+.form-textarea { width: 100%; border: 1px solid #D1D5DB; border-radius: 4px; padding: 9px 11px; font-size: 13px; color: #111827; resize: vertical; font-family: 'Source Sans Pro', sans-serif; line-height: 1.55; }
+.form-textarea:focus { outline: none; border-color: #0065FF; }
+.form-textarea.flat-bottom { border-radius: 4px 4px 0 0; }
+.grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.mt-8  { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.persona-dd { display: inline-flex; align-items: center; justify-content: space-between; border: 1px solid #D1D5DB; border-radius: 4px; padding: 5px 10px; cursor: pointer; background: #fff; width: 220px; gap: 8px; }
+.persona-dd-left { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #111827; }
+.persona-av { width: 24px; height: 24px; border-radius: 50%; background: #EF5350; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+.fmt-bar { display: flex; align-items: center; gap: 1px; border: 1px solid #D1D5DB; border-top: none; border-radius: 0 0 4px 4px; padding: 4px 8px; background: #F9FAFB; margin-bottom: 2px; }
+.fmt-btn { width: 24px; height: 24px; border: none; background: none; cursor: pointer; font-size: 12px; color: #374151; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: 'Source Sans Pro', sans-serif; }
+.fmt-btn:hover { background: #E5E7EB; }
+.content-list { border: 1px solid #D1D5DB; border-radius: 4px; overflow: hidden; }
+.content-list-hdr { padding: 7px 11px; background: #F9FAFB; border-bottom: 1px solid #D1D5DB; font-size: 11px; font-weight: 600; color: #6B7280; display: flex; align-items: center; gap: 8px; }
+.content-list-row { display: flex; align-items: center; padding: 8px 11px; border-bottom: 1px solid #F3F4F6; font-size: 12px; color: #374151; gap: 9px; }
+.content-list-row:last-child { border-bottom: none; }
+.badge-pdf { background: #EF4444; color: #fff; border-radius: 2px; padding: 1px 4px; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+.badge-ppt { background: #F97316; color: #fff; border-radius: 2px; padding: 1px 4px; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+.tip-banner { background: #EFF6FF; border-radius: 4px; padding: 8px 12px; font-size: 12px; color: #1E40AF; margin-top: 10px; display: flex; align-items: flex-start; gap: 6px; }
+.tip-banner i { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+.scorecard-empty { border: 1px solid #D1D5DB; border-radius: 4px; padding: 13px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B7280; cursor: pointer; background: #fff; }
+.scorecard-empty:hover { border-color: #93C5FD; background: #F9FAFB; }
+.sc-plus { width: 20px; height: 20px; border: 1.5px solid #D1D5DB; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #9CA3AF; flex-shrink: 0; }
+.aura-tag { display: inline-flex; align-items: center; gap: 4px; background: #F5F3FF; border-radius: 4px; padding: 3px 8px; font-size: 11px; color: #7C3AED; font-weight: 600; margin-top: 12px; margin-bottom: 10px; }
+.aura-tag i { font-size: 12px; }
+.ifthen-pair  { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-bottom: 8px; }
+.ifthen-label { font-size: 11px; font-weight: 600; color: #6B7280; margin-bottom: 4px; }
+.win-row       { margin-bottom: 12px; }
+.win-row-label { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.win-row-note  { font-size: 11px; font-weight: 600; color: #6B7280; }
+.win-badge     { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.win-badge.win  { background: #DCFCE7; color: #16A34A; }
+.win-badge.lose { background: #FEE2E2; color: #DC2626; }
+.link-btn { background: none; border: none; color: #0065FF; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 3px 0; display: inline-flex; align-items: center; gap: 4px; }
+.link-btn:hover { text-decoration: underline; }
+.ktp-btn { background: none; border: none; color: #0065FF; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 4px 0; display: inline-flex; align-items: center; gap: 4px; }
+
+/* ── Direction B: conversation rules section ── */
+.conv-add-btn { background: none; border: none; color: #0065FF; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 4px 0; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; }
+.conv-add-btn:hover { text-decoration: underline; }
+
+/* Overlay dropdown — position:fixed so it floats over the scroll container */
+.conv-dropdown {
+  position: fixed;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.06);
+  z-index: 2000;
+  min-width: 268px;
+  overflow: hidden;
+  display: none;
+}
+.conv-dropdown.open { display: block; }
+.dd-header { padding: 9px 14px 7px; font-size: 11px; font-weight: 600; color: #9CA3AF; border-bottom: 1px solid #F3F4F6; text-transform: none; letter-spacing: 0; }
+.dd-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 14px; cursor: pointer;
+  background: none; border: none; width: 100%; text-align: left;
+  font-family: 'Source Sans Pro', sans-serif;
+  border-bottom: 1px solid #F9FAFB;
+}
+.dd-item:last-child { border-bottom: none; }
+.dd-item:hover { background: #F3F4F6; }
+.dd-item-icon { color: #6B7280; font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+.dd-item-title { font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 1px; }
+.dd-item-desc  { font-size: 11px; color: #9CA3AF; }
+
+/* Sub-panels inside Conversation rules card */
+.sub-panel { border: 1px solid #E5E7EB; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.sub-panel-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; cursor: pointer; user-select: none; background: #FAFAFA;
+}
+.sub-panel-hdr:hover { background: #F3F4F6; }
+.sub-panel-hdr-left { display: flex; align-items: center; gap: 8px; }
+.sub-panel-title { font-size: 13px; font-weight: 600; color: #111827; }
+.sub-panel-hdr-right { display: flex; align-items: center; gap: 6px; }
+.sub-panel-body { display: none; padding: 12px 14px; border-top: 1px solid #E5E7EB; background: #fff; }
+.sub-panel-body.open { display: block; }
+.remove-btn { background: none; border: none; color: #D1D5DB; font-size: 18px; cursor: pointer; padding: 0; line-height: 1; display: flex; align-items: center; font-weight: 400; }
+.remove-btn:hover { color: #6B7280; }
+
+/* ── Direction A: inline stepper ── */
+.step-row-a   { display: flex; gap: 16px; align-items: stretch; }
+.step-col-a   { display: flex; flex-direction: column; align-items: center; width: 28px; flex-shrink: 0; padding-top: 14px; }
+.step-dot-a   { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+.step-dot-a.done { background: #22C55E; color: #fff; }
+.step-dot-a.todo { background: transparent; border: 2px solid #CFD4DA; }
+.step-line-a  { width: 0; border-left: 1.5px dashed #D1D5DB; flex: 1; margin: 4px 0 0; min-height: 16px; }
+.step-cards-a { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Direction A: evaluation treatment ── */
+.section-card.eval-required { border-left: 3px solid #0065FF; }
+
+/* ── Floating direction pill ── */
+.dir-pill {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1E2533;
+  border: 1px solid #374151;
+  border-radius: 100px;
+  padding: 6px 6px 6px 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 1000;
+  white-space: nowrap;
+}
+.dir-pill-label { font-size: 11px; color: #6B7280; letter-spacing: 0.3px; }
+.dir-pill-btns  { display: flex; gap: 4px; }
+.dir-btn {
+  background: transparent; border: none; color: #9CA3AF;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'Source Sans Pro', sans-serif;
+  padding: 5px 14px; border-radius: 100px;
+  transition: background 0.15s, color 0.15s;
+}
+.dir-btn:hover { color: #fff; }
+.dir-btn.active { background: #fff; color: #111827; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="hdr-icon"><i class="ti ti-message-2" aria-hidden="true"></i></div>
+    <div class="hdr-info">
+      <div class="hdr-title">VelocityPro: Handling proposal-stage objections</div>
+      <div class="hdr-sub">Role-play</div>
+    </div>
+    <span class="hdr-saved">Saved</span>
+    <button class="hdr-done">Done</button>
+  </header>
+
+  <div class="app-body">
+
+    <!-- ══ SETUP (shared) ══ -->
+    <div class="screen active" id="screen-setup">
+      <aside class="setup-side" aria-hidden="true"></aside>
+      <div class="setup-main">
+        <div class="step-bar">
+          <div class="step-bar-top">
+            <span class="step-bar-icon"><i class="ti ti-sparkles" aria-hidden="true"></i></span>
+            <span class="step-bar-label">Set up your role-play</span>
+          </div>
+          <div class="step-progress"><span class="step-progress-fill" style="width:100%"></span></div>
+          <div class="step-count">Step 1 of 1</div>
+        </div>
+        <div class="setup-scroll">
+          <div class="setup-body">
+            <div class="ground-wrap">
+              <div class="ground-pill">
+                <span class="ground-dim">Org context</span><span class="ground-sep">·</span>
+                <span class="ground-item"><i class="ti ti-building" aria-hidden="true"></i>VelocityPro</span><span class="ground-sep">·</span>
+                <span class="ground-item"><i class="ti ti-layout-grid" aria-hidden="true"></i>Sales Intelligence</span><span class="ground-sep">·</span>
+                <span class="ground-item"><i class="ti ti-building-community" aria-hidden="true"></i>Mid-market</span>
+                <button class="ground-edit" aria-label="Edit org context">Edit</button>
+              </div>
+            </div>
+            <h1 class="wizard-heading">What is your role-play about?</h1>
+            <p class="wizard-sub">We'll set up your role-play with Aura based on your input.</p>
+            <textarea class="wizard-textarea" rows="4">A VP of Sales at a mid-market SaaS company is reviewing the VelocityPro proposal after a strong demo, but is pushing back on price and comparing us to their incumbent PipelineIQ. Help reps practice handling competitive and pricing objections to move the deal forward.</textarea>
+            <div class="scenario-label">Select a scenario</div>
+            <div class="scenario-grid" role="radiogroup">
+              <div class="scenario-card" onclick="pickScenario(this)" role="radio" aria-checked="false" tabindex="0"><div class="scenario-name">Cold call</div><div class="scenario-desc">Practice opening conversations with new prospects and sparking interest.</div></div>
+              <div class="scenario-card" onclick="pickScenario(this)" role="radio" aria-checked="false" tabindex="0"><div class="scenario-name">Pitch</div><div class="scenario-desc">Deliver a clear, compelling story that connects product value to customer needs.</div></div>
+              <div class="scenario-card" onclick="pickScenario(this)" role="radio" aria-checked="false" tabindex="0"><div class="scenario-name">Discovery</div><div class="scenario-desc">Uncover customer priorities, challenges, and decision drivers through questioning.</div></div>
+              <div class="scenario-card selected" onclick="pickScenario(this)" role="radio" aria-checked="true" tabindex="0"><div class="scenario-name">Objection handling</div><div class="scenario-desc">Respond with confidence to concerns, pushback, or skepticism.</div></div>
+              <div class="scenario-card" onclick="pickScenario(this)" role="radio" aria-checked="false" tabindex="0"><div class="scenario-name">Pricing and negotiation</div><div class="scenario-desc">Build agreement on value, handle pricing pressure, and close with confidence.</div></div>
+              <div class="scenario-card" onclick="pickScenario(this)" role="radio" aria-checked="false" tabindex="0"><div class="scenario-name">Custom scenario</div><div class="scenario-desc">Create your own role-play for any situation that doesn't fit the preset call types.</div></div>
+            </div>
+            <div class="stage-section">
+              <div class="stage-label">Sales stage <span class="stage-opt-txt">Optional</span></div>
+              <div class="stage-pills" role="radiogroup">
+                <div class="stage-pill" onclick="pickStage(this)" role="radio" aria-checked="false" tabindex="0">First touch</div>
+                <div class="stage-pill" onclick="pickStage(this)" role="radio" aria-checked="false" tabindex="0">Early stage</div>
+                <div class="stage-pill" onclick="pickStage(this)" role="radio" aria-checked="false" tabindex="0">Mid-cycle</div>
+                <div class="stage-pill selected" onclick="pickStage(this)" role="radio" aria-checked="true" tabindex="0">Late-stage / close</div>
+                <div class="stage-pill" onclick="pickStage(this)" role="radio" aria-checked="false" tabindex="0">Expansion</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="setup-footer">
+          <button class="btn-ghost" type="button">Create manually</button>
+          <button class="btn-primary" type="button" onclick="goToEditor()">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DIRECTION A ══ -->
+    <div class="screen" id="editor-a">
+      <div class="editor-main">
+        <div class="ctx-strip">
+          <span class="ctx-label">Scenario</span>
+          <div class="ctx-pill"><i class="ti ti-phone-call" aria-hidden="true"></i>Objection handling</div>
+          <div class="ctx-pill"><i class="ti ti-git-branch" aria-hidden="true"></i>Late-stage / close</div>
+          <div class="ctx-pill"><i class="ti ti-building" aria-hidden="true"></i>VelocityPro · Mid-market</div>
+        </div>
+        <div class="editor-scroll">
+
+          <!-- Overview -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a done"><i class="ti ti-check" style="font-size:10px" aria-hidden="true"></i></div>
+              <div class="step-line-a"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Overview</div><div class="section-desc">Create a brief overview of this role-play. Users will see this before starting and can reference it during the session.</div></div>
+                  <i class="ti ti-chevron-up section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Describe the scenario and goals as instructions for the user <span class="field-req">*</span></div>
+                  <textarea class="form-textarea flat-bottom" rows="4">You’re on a follow-up call with the VP of Sales at a mid-market SaaS company who’s evaluating VelocityPro after a successful demo. They’ve received your proposal and come back with concerns: VelocityPro is priced ~30% above PipelineIQ. Your goal is to address their pricing objections, neutralize the incumbent comparison, and secure a clear next step.</textarea>
+                  <div class="fmt-bar"><button class="fmt-btn"><i class="ti ti-arrow-back-up" aria-hidden="true"></i></button><button class="fmt-btn"><i class="ti ti-arrow-forward-up" aria-hidden="true"></i></button><button class="fmt-btn" style="font-weight:700">B</button><button class="fmt-btn" style="font-style:italic">I</button><button class="fmt-btn" style="text-decoration:underline">U</button><button class="fmt-btn" style="text-decoration:line-through">S</button><button class="fmt-btn"><i class="ti ti-list-numbers" aria-hidden="true"></i></button><button class="fmt-btn"><i class="ti ti-list" aria-hidden="true"></i></button><button class="fmt-btn"><i class="ti ti-link" aria-hidden="true"></i></button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Persona -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a done"><i class="ti ti-check" style="font-size:10px" aria-hidden="true"></i></div>
+              <div class="step-line-a"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Persona</div><div class="section-desc">Define the AI persona’s role, situation, and the attitudes or characteristics to embody.</div></div>
+                  <i class="ti ti-chevron-up section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Select your AI persona</div>
+                  <div style="margin-bottom:12px;"><label class="field-label">AI persona</label><div class="persona-dd"><div class="persona-dd-left"><div class="persona-av">RS</div>Ryan Stone</div><i class="ti ti-chevron-down" style="font-size:14px;color:#6B7280;" aria-hidden="true"></i></div></div>
+                  <div class="grid-3" style="margin-bottom:12px;">
+                    <div><label class="field-label">Title <span class="field-req">*</span></label><input class="form-input" type="text" value="VP of Sales"></div>
+                    <div><label class="field-label">Company name <span class="field-req">*</span></label><input class="form-input" type="text" value="Northwind Software"></div>
+                    <div><label class="field-label">Demeanor</label><select class="form-select"><option>Professional</option><option selected>Skeptical</option><option>Enthusiastic</option><option>Analytical</option><option>Direct</option><option>Casual</option><option>Indifferent</option></select></div>
+                  </div>
+                  <label class="field-label">Describe who the AI persona is and how it should respond. Use ‘You’ statements. <span class="field-req">*</span></label>
+                  <textarea class="form-textarea" rows="4">You are Ryan Stone, VP of Sales at Northwind Software. You attended VelocityPro’s demo two weeks ago and were genuinely impressed, but the proposal landed 30% higher than your current PipelineIQ renewal. You need to justify the premium to your CFO before signing anything.</textarea>
+                  <div class="mt-8"><label class="field-label">Needs and challenges <span class="field-note">(new)</span></label><textarea class="form-textarea" rows="2">Reduce manual rep overhead. Improve forecast accuracy. Must justify new spend to a cost-sensitive CFO.</textarea></div>
+                  <div class="tip-banner"><i class="ti ti-info-circle" aria-hidden="true"></i><span>Learn more about setting context <a href="#" style="color:#1D4ED8;font-weight:600;">here.</a></span></div>
+                  <div class="sub-heading mt-12">Select content the AI persona should know</div>
+                  <div class="sub-desc">The AI may reference this content naturally during the conversation.</div>
+                  <div class="content-list">
+                    <div class="content-list-hdr"><input type="checkbox"><span>Name</span></div>
+                    <div class="content-list-row"><input type="checkbox"><span class="badge-pdf">PDF</span><span style="flex:1;">Northwind Software — Discovery Call Recap.pdf</span><i class="ti ti-minus-circle" style="color:#D1D5DB;font-size:17px;" aria-hidden="true"></i></div>
+                    <div class="content-list-row"><input type="checkbox"><span class="badge-ppt">PPT</span><span style="flex:1;">Brightline Software — VelocityPro migration case study</span><i class="ti ti-minus-circle" style="color:#D1D5DB;font-size:17px;" aria-hidden="true"></i></div>
+                  </div>
+                  <button class="link-btn mt-8" type="button"><i class="ti ti-plus" aria-hidden="true"></i> Add content</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversation setup -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a todo"></div>
+              <div class="step-line-a"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="group-label">Conversation setup <span class="badge-new">New</span></div>
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                  <div class="section-header-left"><div class="section-title">Conversation rules <span class="badge-optional">Optional</span></div><div class="section-desc">Define how the call opens and what questions the persona surfaces if the conversation earns them.</div></div>
+                  <div class="section-header-right"><span class="aura-hint">Aura generated</span><i class="ti ti-chevron-down section-toggle" aria-hidden="true"></i></div>
+                </div>
+                <div class="section-body">
+                  <div class="aura-tag"><i class="ti ti-sparkles" aria-hidden="true"></i> Generated by Aura — edit as needed</div>
+                  <label class="field-label">How the call opens</label>
+                  <textarea class="form-textarea" rows="2">“Thanks for making time. Look — I liked the demo, but the number is higher than I expected. Help me understand why it’s worth it.”</textarea>
+                  <div class="mt-8"><label class="field-label">Questions to surface (if earned)</label><textarea class="form-textarea" rows="2">• What’s the real ROI here and how fast would we see it?
+• Why is this worth more than PipelineIQ?</textarea></div>
+                  <div class="mt-8"><label class="field-label">Objections to raise (in order)</label><textarea class="form-textarea" rows="3">1. “It’s more than I budgeted for.”
+2. “PipelineIQ is significantly cheaper.”
+3. “I’d have to justify this to my CFO right now.”</textarea></div>
+                </div>
+              </div>
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                  <div class="section-header-left"><div class="section-title">Behavioral guidance <span class="badge-optional">Optional</span></div><div class="section-desc">Define if/then conditions that control how the persona reacts to specific rep behaviors.</div></div>
+                  <div class="section-header-right"><span class="aura-hint">3 conditions</span><i class="ti ti-chevron-down section-toggle" aria-hidden="true"></i></div>
+                </div>
+                <div class="section-body">
+                  <div class="aura-tag"><i class="ti ti-sparkles" aria-hidden="true"></i> Generated by Aura — edit as needed</div>
+                  <div class="ifthen-pair"><div><div class="ifthen-label">If the rep…</div><textarea class="form-textarea" rows="2">immediately offers a discount</textarea></div><div><div class="ifthen-label">Then the persona…</div><textarea class="form-textarea" rows="2">becomes more skeptical: “If you dropped that fast, was the price ever real?”</textarea></div></div>
+                  <div class="ifthen-pair"><div><div class="ifthen-label">If the rep…</div><textarea class="form-textarea" rows="2">asks what’s driving the budget concern</textarea></div><div><div class="ifthen-label">Then the persona…</div><textarea class="form-textarea" rows="2">engages openly and reveals CFO pressure</textarea></div></div>
+                  <div class="ifthen-pair"><div><div class="ifthen-label">If the rep…</div><textarea class="form-textarea" rows="2">quantifies cost-of-inaction with specific numbers</textarea></div><div><div class="ifthen-label">Then the persona…</div><textarea class="form-textarea" rows="2">acknowledges and softens: “Okay, that framing helps.”</textarea></div></div>
+                  <button class="link-btn" type="button" style="margin-top:4px;"><i class="ti ti-plus" aria-hidden="true"></i> Add condition</button>
+                </div>
+              </div>
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                  <div class="section-header-left"><div class="section-title">Win condition <span class="badge-optional">Optional</span></div><div class="section-desc">Define clear verbal outcomes that end the conversation — both winning and losing states.</div></div>
+                  <div class="section-header-right"><span class="aura-hint">Aura generated</span><i class="ti ti-chevron-down section-toggle" aria-hidden="true"></i></div>
+                </div>
+                <div class="section-body">
+                  <div class="aura-tag"><i class="ti ti-sparkles" aria-hidden="true"></i> Generated by Aura — edit as needed</div>
+                  <div class="win-row"><div class="win-row-label"><span class="win-badge win">Win</span><span class="win-row-note">How the conversation ends successfully</span></div><textarea class="form-textarea" rows="2">Rep defends value or trades a fair concession → “Okay — send me the updated proposal.”</textarea></div>
+                  <div class="win-row"><div class="win-row-label"><span class="win-badge lose">No win</span><span class="win-row-note">How the conversation ends without success</span></div><textarea class="form-textarea" rows="2">Rep caves on price with nothing in return → “Let me think about it.”</textarea></div>
+                </div>
+              </div>
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                  <div class="section-header-left"><div class="section-title">Time limit <span class="badge-optional">Optional</span></div><div class="section-desc">Set the conversation duration. Users can end early at any time.</div></div>
+                  <i class="ti ti-chevron-down section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body">
+                  <label class="field-label">Duration</label>
+                  <select class="form-select" style="width:180px;"><option>No time limit</option><option>3 min</option><option>5 min</option><option>10 min</option><option>15 min</option></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evaluation -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a todo"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Evaluation</div><div class="section-desc">Define how the user's performance is evaluated. These settings determine the feedback and scores they receive.</div></div>
+                  <i class="ti ti-chevron-up section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Scorecard <span class="field-req">*</span></div>
+                  <div class="sub-desc">Create a scorecard to evaluate rep performance. Users will see their scores and feedback after each attempt.</div>
+                  <div class="scorecard-empty"><div class="sc-plus"><i class="ti ti-plus" style="font-size:16px;" aria-hidden="true"></i></div>Scorecard</div>
+                  <div class="sub-heading" style="margin-top:18px;">Key talking points</div>
+                  <div class="sub-desc">Add key topics the user should address. Used for qualitative feedback, but not scored.</div>
+                  <button class="ktp-btn" type="button"><i class="ti ti-plus" aria-hidden="true"></i> Add talking point</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:20px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ DIRECTION B ══ -->
+    <div class="screen" id="editor-b">
+      <div class="editor-main">
+        <div class="ctx-strip">
+          <span class="ctx-label">Scenario</span>
+          <div class="ctx-pill"><i class="ti ti-phone-call" aria-hidden="true"></i>Objection handling</div>
+          <div class="ctx-pill"><i class="ti ti-git-branch" aria-hidden="true"></i>Late-stage / close</div>
+          <div class="ctx-pill"><i class="ti ti-building" aria-hidden="true"></i>VelocityPro · Mid-market</div>
+        </div>
+        <div class="editor-scroll">
+
+          <!-- Overview -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a done"><i class="ti ti-check" style="font-size:10px" aria-hidden="true"></i></div>
+              <div class="step-line-a"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Overview</div><div class="section-desc">Create a brief overview of this role-play. Users will see this before starting and can reference it during the session.</div></div>
+                  <i class="ti ti-chevron-up section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Describe the scenario and goals as instructions for the user <span class="field-req">*</span></div>
+                  <textarea class="form-textarea flat-bottom" rows="4">You’re on a follow-up call with the VP of Sales at a mid-market SaaS company who’s evaluating VelocityPro after a successful demo. They’ve received your proposal and come back with concerns: VelocityPro is priced ~30% above PipelineIQ. Your goal is to address their pricing objections, neutralize the incumbent comparison, and secure a clear next step.</textarea>
+                  <div class="fmt-bar"><button class="fmt-btn"><i class="ti ti-arrow-back-up" aria-hidden="true"></i></button><button class="fmt-btn"><i class="ti ti-arrow-forward-up" aria-hidden="true"></i></button><button class="fmt-btn" style="font-weight:700">B</button><button class="fmt-btn" style="font-style:italic">I</button><button class="fmt-btn" style="text-decoration:underline">U</button><button class="fmt-btn" style="text-decoration:line-through">S</button><button class="fmt-btn"><i class="ti ti-list-numbers" aria-hidden="true"></i></button><button class="fmt-btn"><i class="ti ti-list" aria-hidden="true"></i></button><button class="fmt-btn"><i class="ti ti-link" aria-hidden="true"></i></button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Persona -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a done"><i class="ti ti-check" style="font-size:10px" aria-hidden="true"></i></div>
+              <div class="step-line-a"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Persona</div><div class="section-desc">Define the AI persona’s role, situation, and the attitudes or characteristics to embody.</div></div>
+                  <i class="ti ti-chevron-up section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Select your AI persona</div>
+                  <div style="margin-bottom:12px;"><label class="field-label">AI persona</label><div class="persona-dd"><div class="persona-dd-left"><div class="persona-av">RS</div>Ryan Stone</div><i class="ti ti-chevron-down" style="font-size:14px;color:#6B7280;" aria-hidden="true"></i></div></div>
+                  <div class="grid-3" style="margin-bottom:12px;">
+                    <div><label class="field-label">Title <span class="field-req">*</span></label><input class="form-input" type="text" value="VP of Sales"></div>
+                    <div><label class="field-label">Company name <span class="field-req">*</span></label><input class="form-input" type="text" value="Northwind Software"></div>
+                    <div><label class="field-label">Demeanor</label><select class="form-select"><option>Professional</option><option selected>Skeptical</option><option>Enthusiastic</option><option>Analytical</option><option>Direct</option><option>Casual</option><option>Indifferent</option></select></div>
+                  </div>
+                  <label class="field-label">Describe who the AI persona is and how it should respond. Use ‘You’ statements. <span class="field-req">*</span></label>
+                  <textarea class="form-textarea" rows="4">You are Ryan Stone, VP of Sales at Northwind Software. You attended VelocityPro’s demo two weeks ago and were genuinely impressed, but the proposal landed 30% higher than your current PipelineIQ renewal. You need to justify the premium to your CFO before signing anything.</textarea>
+                  <div class="mt-8"><label class="field-label">Needs and challenges <span class="field-note">(new)</span></label><textarea class="form-textarea" rows="2">Reduce manual rep overhead. Improve forecast accuracy. Must justify new spend to a cost-sensitive CFO.</textarea></div>
+                  <div class="tip-banner"><i class="ti ti-info-circle" aria-hidden="true"></i><span>Learn more about setting context <a href="#" style="color:#1D4ED8;font-weight:600;">here.</a></span></div>
+                  <div class="sub-heading mt-12">Select content the AI persona should know</div>
+                  <div class="sub-desc">The AI may reference this content naturally during the conversation.</div>
+                  <div class="content-list">
+                    <div class="content-list-hdr"><input type="checkbox"><span>Name</span></div>
+                    <div class="content-list-row"><input type="checkbox"><span class="badge-pdf">PDF</span><span style="flex:1;">Northwind Software — Discovery Call Recap.pdf</span><i class="ti ti-minus-circle" style="color:#D1D5DB;font-size:17px;" aria-hidden="true"></i></div>
+                    <div class="content-list-row"><input type="checkbox"><span class="badge-ppt">PPT</span><span style="flex:1;">Brightline Software — VelocityPro migration case study</span><i class="ti ti-minus-circle" style="color:#D1D5DB;font-size:17px;" aria-hidden="true"></i></div>
+                  </div>
+                  <button class="link-btn mt-8" type="button"><i class="ti ti-plus" aria-hidden="true"></i> Add content</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evaluation — last required step, no line -->
+          <div class="step-row-a">
+            <div class="step-col-a">
+              <div class="step-dot-a todo" id="eval-dot-b"></div>
+            </div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Evaluation</div><div class="section-desc">Define how the user’s performance is evaluated. These settings determine the feedback and scores they receive.</div></div>
+                  <i class="ti ti-chevron-up section-toggle" aria-hidden="true"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Scorecard <span class="field-req">*</span></div>
+                  <div class="sub-desc">Create a scorecard to evaluate rep performance. Users will see their scores and feedback after each attempt.</div>
+                  <div class="scorecard-empty" onclick="completeEval()" role="button" tabindex="0"><div class="sc-plus"><i class="ti ti-plus" style="font-size:16px;" aria-hidden="true"></i></div>Scorecard</div>
+                  <div class="sub-heading" style="margin-top:18px;">Key talking points</div>
+                  <div class="sub-desc">Add key topics the user should address. Used for qualitative feedback, but not scored.</div>
+                  <button class="ktp-btn" type="button"><i class="ti ti-plus" aria-hidden="true"></i> Add talking point</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversation rules — optional, no stepper dot, aligned with card column -->
+          <div style="padding-left:44px;">
+            <div class="group-label">Optional</div>
+            <div class="section-card" id="conv-rules-card">
+              <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                <div class="section-header-left">
+                  <div class="section-title">Conversation rules <span class="badge-optional">Optional</span></div>
+                  <div class="section-desc">Layer in additional structure — define openings, behavioral conditions, win states, and timing.</div>
+                </div>
+                <i class="ti ti-chevron-down section-toggle" aria-hidden="true"></i>
+              </div>
+              <div class="section-body" id="conv-rules-body">
+                <div id="sub-panels-b" style="margin-top:4px;"></div>
+                <button class="conv-add-btn" id="add-conv-btn-b" onclick="toggleDropdown(this)" type="button">
+                  <i class="ti ti-plus" aria-hidden="true"></i> Add conversation rules
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:20px;"></div>
+        </div>
+      </div>
+    </div>
+
+<!-- Floating direction pill -->
+<div class="dir-pill" id="dir-pill" role="navigation" aria-label="Switch prototype direction">
+  <span class="dir-pill-label">Prototype</span>
+  <div class="dir-pill-btns">
+    <button class="dir-btn active" onclick="switchDir('a')" type="button">Direction A</button>
+    <button class="dir-btn"        onclick="switchDir('b')" type="button">Direction B</button>
+  </div>
+</div>
+
+<!-- Overlay dropdown — rendered at body level so it escapes overflow:hidden on scroll container -->
+<div class="conv-dropdown" id="conv-dropdown" role="menu">
+  <div class="dd-header">Add to conversation rules</div>
+  <button class="dd-item" data-type="opening" onclick="addSub('opening')" type="button" role="menuitem">
+    <i class="ti ti-message-2 dd-item-icon" aria-hidden="true"></i>
+    <div><div class="dd-item-title">Opening line</div><div class="dd-item-desc">How the persona opens the call</div></div>
+  </button>
+  <button class="dd-item" data-type="guidance" onclick="addSub('guidance')" type="button" role="menuitem">
+    <i class="ti ti-switch-horizontal dd-item-icon" aria-hidden="true"></i>
+    <div><div class="dd-item-title">Behavioral guidance</div><div class="dd-item-desc">If/then conditions for rep behavior</div></div>
+  </button>
+  <button class="dd-item" data-type="win" onclick="addSub('win')" type="button" role="menuitem">
+    <i class="ti ti-flag dd-item-icon" aria-hidden="true"></i>
+    <div><div class="dd-item-title">Win condition</div><div class="dd-item-desc">How the conversation ends</div></div>
+  </button>
+  <button class="dd-item" data-type="time" onclick="addSub('time')" type="button" role="menuitem">
+    <i class="ti ti-clock dd-item-icon" aria-hidden="true"></i>
+    <div><div class="dd-item-title">Time limit</div><div class="dd-item-desc">Set the conversation duration</div></div>
+  </button>
+</div>
+
+<script>
+var currentDir = 'a';
+
+function goToEditor() {
+  document.getElementById('screen-setup').classList.remove('active');
+  document.getElementById('editor-' + currentDir).classList.add('active');
+  var pill = document.getElementById('dir-pill');
+  if (pill) pill.style.display = 'flex';
+}
+
+function switchDir(dir) {
+  if (dir === currentDir) return;
+  var wasOnEditor = document.getElementById('editor-' + currentDir).classList.contains('active');
+  document.getElementById('editor-' + currentDir).classList.remove('active');
+  currentDir = dir;
+  if (wasOnEditor) {
+    document.getElementById('editor-' + currentDir).classList.add('active');
+  }
+  document.querySelectorAll('.dir-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('.dir-btn').forEach(function(b) {
+    if (b.textContent.toLowerCase().includes(dir)) b.classList.add('active');
+  });
+}
+
+function toggle(header) {
+  var body = header.nextElementSibling;
+  var icon = header.querySelector('.section-toggle');
+  var isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  header.setAttribute('aria-expanded', String(!isOpen));
+  if (icon) {
+    icon.classList.toggle('ti-chevron-up',   !isOpen);
+    icon.classList.toggle('ti-chevron-down',  isOpen);
+  }
+}
+
+function pickScenario(el) {
+  el.closest('.scenario-grid').querySelectorAll('.scenario-card').forEach(function(c) { c.classList.remove('selected'); c.setAttribute('aria-checked','false'); });
+  el.classList.add('selected'); el.setAttribute('aria-checked','true');
+}
+function pickStage(el) {
+  el.closest('.stage-pills').querySelectorAll('.stage-pill').forEach(function(p) { p.classList.remove('selected'); p.setAttribute('aria-checked','false'); });
+  el.classList.add('selected'); el.setAttribute('aria-checked','true');
+}
+
+/* Direction B — overlay dropdown */
+function toggleDropdown(btn) {
+  var dd = document.getElementById('conv-dropdown');
+  if (!dd) return;
+  var isOpen = dd.classList.contains('open');
+  if (isOpen) { dd.classList.remove('open'); return; }
+
+  var rect = btn.getBoundingClientRect();
+  var ddW = 268;
+  var ddH = 236;
+
+  var top = rect.bottom + 6;
+  if (top + ddH > window.innerHeight - 8) top = rect.top - ddH - 6;
+  top = Math.max(8, top);
+
+  var left = Math.min(rect.left, window.innerWidth - ddW - 8);
+  left = Math.max(8, left);
+
+  dd.style.top  = top  + 'px';
+  dd.style.left = left + 'px';
+  dd.classList.add('open');
+}
+
+document.addEventListener('click', function(e) {
+  var addBtn = document.getElementById('add-conv-btn-b');
+  if (!e.target.closest('#conv-dropdown') && !(addBtn && addBtn.contains(e.target))) {
+    var dd = document.getElementById('conv-dropdown');
+    if (dd) dd.classList.remove('open');
+  }
+});
+
+var subDefs = {
+  opening: {
+    icon: 'ti-message-2', title: 'Opening line', hint: 'Aura generated',
+    body: '<div class="aura-tag"><i class="ti ti-sparkles"></i> Generated by Aura \u2014 edit as needed</div><label class="field-label">How the call opens</label><textarea class="form-textarea" rows="2">\u201cThanks for making time. Look \u2014 I liked the demo, but the number is higher than I expected. Help me understand why it\u2019s worth it.\u201d</textarea><div class="mt-8"><label class="field-label">Questions to surface (if earned)</label><textarea class="form-textarea" rows="2">\u2022 What\u2019s the real ROI here?\n\u2022 Why is this worth more than PipelineIQ?</textarea></div><div class="mt-8"><label class="field-label">Objections to raise (in order)</label><textarea class="form-textarea" rows="3">1. \u201cIt\u2019s more than I budgeted for.\u201d\n2. \u201cPipelineIQ is significantly cheaper.\u201d\n3. \u201cI\u2019d have to justify this to my CFO right now.\u201d</textarea></div>'
+  },
+  guidance: {
+    icon: 'ti-switch-horizontal', title: 'Behavioral guidance', hint: '3 conditions',
+    body: '<div class="aura-tag"><i class="ti ti-sparkles"></i> Generated by Aura \u2014 edit as needed</div><div class="ifthen-pair"><div><div class="ifthen-label">If the rep\u2026</div><textarea class="form-textarea" rows="2">immediately offers a discount</textarea></div><div><div class="ifthen-label">Then the persona\u2026</div><textarea class="form-textarea" rows="2">becomes more skeptical: \u201cIf you dropped that fast, was the price ever real?\u201d</textarea></div></div><div class="ifthen-pair"><div><div class="ifthen-label">If the rep\u2026</div><textarea class="form-textarea" rows="2">asks what\u2019s driving the budget concern</textarea></div><div><div class="ifthen-label">Then the persona\u2026</div><textarea class="form-textarea" rows="2">engages openly and reveals CFO pressure</textarea></div></div><button class="link-btn" style="margin-top:4px;"><i class="ti ti-plus"></i> Add condition</button>'
+  },
+  win: {
+    icon: 'ti-flag', title: 'Win condition', hint: 'Aura generated',
+    body: '<div class="aura-tag"><i class="ti ti-sparkles"></i> Generated by Aura \u2014 edit as needed</div><div class="win-row"><div class="win-row-label"><span class="win-badge win">Win</span><span class="win-row-note">How the conversation ends successfully</span></div><textarea class="form-textarea" rows="2">Rep defends value or trades a fair concession \u2192 \u201cOkay \u2014 send me the updated proposal.\u201d</textarea></div><div class="win-row"><div class="win-row-label"><span class="win-badge lose">No win</span><span class="win-row-note">How the conversation ends without success</span></div><textarea class="form-textarea" rows="2">Rep caves on price with nothing in return \u2192 \u201cLet me think about it.\u201d</textarea></div>'
+  },
+  time: {
+    icon: 'ti-clock', title: 'Time limit', hint: null,
+    body: '<label class="field-label" style="margin-top:4px;">Duration</label><select class="form-select" style="width:180px;"><option>No time limit</option><option>3 min</option><option>5 min</option><option>10 min</option><option>15 min</option></select>'
+  }
+};
+
+function addSub(type) {
+  document.getElementById('conv-dropdown').classList.remove('open');
+  /* expand the Conversation rules card if collapsed */
+  var body = document.getElementById('conv-rules-body');
+  if (body && !body.classList.contains('open')) {
+    var hdr = body.previousElementSibling;
+    if (hdr) toggle(hdr);
+  }
+  /* hide dd option */
+  var ddItem = document.querySelector('#conv-dropdown .dd-item[data-type="' + type + '"]');
+  if (ddItem) ddItem.style.display = 'none';
+  /* check if all hidden */
+  var visible = document.querySelectorAll('#conv-dropdown .dd-item:not([style*="none"])').length;
+  var addBtn = document.getElementById('add-conv-btn-b');
+  if (visible === 0 && addBtn) addBtn.style.display = 'none';
+
+  var d = subDefs[type];
+  var hintHtml = d.hint ? '<span class="aura-hint" style="font-size:10px;">' + d.hint + '</span>' : '';
+  var html = '<div class="sub-panel" data-sub-type="' + type + '">'
+    + '<div class="sub-panel-hdr" onclick="toggleSubPanel(this)">'
+    + '<div class="sub-panel-hdr-left"><i class="ti ' + d.icon + '" style="color:#6B7280;font-size:15px;" aria-hidden="true"></i>'
+    + '<span class="sub-panel-title">' + d.title + '</span>' + hintHtml + '</div>'
+    + '<div class="sub-panel-hdr-right">'
+    + '<button class="remove-btn" onclick="removeSub(event,\'' + type + '\')" aria-label="Remove ' + d.title + '">\u00d7</button>'
+    + '<i class="ti ti-chevron-down" style="color:#6B7280;font-size:15px;" aria-hidden="true"></i></div>'
+    + '</div>'
+    + '<div class="sub-panel-body">' + d.body + '</div>'
+    + '</div>';
+  document.getElementById('sub-panels-b').insertAdjacentHTML('beforeend', html);
+}
+
+function toggleSubPanel(hdr) {
+  var body = hdr.nextElementSibling;
+  var icon = hdr.querySelector('.ti-chevron-down, .ti-chevron-up');
+  var isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (icon) { icon.classList.toggle('ti-chevron-up', !isOpen); icon.classList.toggle('ti-chevron-down', isOpen); }
+}
+
+function removeSub(event, type) {
+  event.stopPropagation();
+  var panel = document.querySelector('.sub-panel[data-sub-type="' + type + '"]');
+  if (panel) panel.remove();
+  var ddItem = document.querySelector('#conv-dropdown .dd-item[data-type="' + type + '"]');
+  if (ddItem) ddItem.style.display = '';
+  var addBtnR = document.getElementById('add-conv-btn-b');
+  if (addBtnR) addBtnR.style.display = '';
+}
+
+function completeEval() {
+  var dot = document.getElementById('eval-dot-b');
+  if (dot) {
+    dot.classList.remove('todo');
+    dot.classList.add('done');
+    dot.innerHTML = '<i class="ti ti-check" style="font-size:10px" aria-hidden="true"></i>';
+  }
+}
+</script>
+</body>
+</html>
