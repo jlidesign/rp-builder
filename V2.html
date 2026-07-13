@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Role-play Builder — VelocityPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'Source Sans Pro', sans-serif; background: #0F1117; display: flex; align-items: stretch; }
+
+.app { flex: 1; max-width: 1280px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+
+/* Header */
+.app-header { height: 52px; background: #1E2533; display: flex; align-items: center; padding: 0 20px; gap: 12px; flex-shrink: 0; border-bottom: 1px solid #2D3748; }
+.hdr-icon { width: 34px; height: 34px; background: #3B82F6; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; flex-shrink: 0; }
+.hdr-info { flex: 1; }
+.hdr-title { font-size: 14px; font-weight: 600; color: #fff; line-height: 1.2; }
+.hdr-sub   { font-size: 11px; color: #9CA3AF; }
+.hdr-saved { font-size: 12px; color: #6B7280; }
+.hdr-done  { background: #fff; color: #111827; border: none; border-radius: 4px; padding: 6px 18px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; }
+.hdr-done:hover { background: #F3F4F6; }
+
+/* Body */
+.app-body { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.screen { display: none !important; flex: 1; min-height: 0; min-width: 0; }
+.screen.active { display: flex !important; }
+
+
+/* ── Setup ── */
+.setup-side { width: 88px; background: #6B7A8D; flex-shrink: 0; }
+.setup-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.step-bar { padding: 14px 36px 12px; border-bottom: 1px solid #E5E7EB; background: #fff; flex-shrink: 0; }
+.step-bar-top { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; line-height: 1; }
+.step-bar-icon { color: #3B82F6; font-size: 18px; display: flex; align-items: center; }
+.step-bar-label { font-size: 15px; font-weight: 600; color: #111827; }
+.step-progress { width: 152px; height: 4px; background: #E5E7EB; border-radius: 2px; overflow: hidden; margin-bottom: 5px; }
+.step-progress-fill { height: 100%; background: #0065FF; border-radius: 2px; display: block; }
+.step-count { font-size: 11px; color: #6B7280; }
+.setup-scroll { flex: 1; min-height: 0; overflow-y: auto; background: #fff; }
+.setup-scroll::-webkit-scrollbar { width: 4px; }
+.setup-scroll::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 2px; }
+.setup-body { max-width: 640px; margin: 0 auto; padding: 28px 24px 24px; }
+.setup-footer { background: #fff; border-top: 1px solid #E5E7EB; padding: 12px 28px; display: flex; justify-content: flex-end; align-items: center; gap: 14px; flex-shrink: 0; }
+.btn-ghost   { background: none; border: none; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 0; }
+.btn-ghost:hover { color: #111827; }
+.btn-primary { background: #0065FF; color: #fff; border: none; border-radius: 4px; padding: 8px 20px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; }
+.btn-primary:hover { background: #0052CC; }
+
+/* ── Editor shared ── */
+.editor-side { width: 152px; background: #6B7A8D; padding: 24px 0 24px 22px; flex-shrink: 0; display: flex; flex-direction: column; }
+.step-item   { display: flex; gap: 10px; }
+.step-marker { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.step-dot    { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; transition: background 0.2s; }
+.step-dot.done { background: #22C55E; color: #fff; }
+.step-dot.todo { background: transparent; border: 2px solid #9CA3AF; }
+.step-line   { width: 0; border-left: 1.5px dashed #9CA3AF; min-height: 24px; flex: 1; margin: 2px 0; }
+.step-text   { padding-top: 2px; }
+.step-name   { font-size: 11px; color: #E5E7EB; line-height: 1.3; }
+.step-note   { font-size: 10px; color: #9CA3AF; margin-top: 1px; }
+.editor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ctx-strip   { background: #fff; border-bottom: 1px solid #E5E7EB; padding: 8px 22px; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.ctx-label   { font-size: 11px; color: #9CA3AF; margin-right: 2px; }
+.ctx-pill    { display: inline-flex; align-items: center; gap: 3px; background: #F3F4F6; border: 1px solid #E5E7EB; border-radius: 4px; padding: 2px 9px; font-size: 11px; color: #374151; font-weight: 600; }
+.ctx-pill i  { font-size: 12px; color: #6B7280; }
+.editor-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 66px; background: #F3F4F6; display: flex; flex-direction: column; gap: 10px; }
+.editor-scroll::-webkit-scrollbar { width: 4px; }
+.editor-scroll::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 2px; }
+.group-label { font-size: 12px; color: #9CA3AF; padding: 4px 2px 2px; display: flex; align-items: center; gap: 7px; }
+
+/* ── Section cards ── */
+.section-card { background: #fff; border-radius: 8px; border: 1px solid #E5E7EB; }
+.section-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 15px 20px; cursor: pointer; user-select: none; gap: 12px; border-radius: 8px; }
+.section-header:hover { background: #FAFAFA; border-radius: 8px 8px 0 0; }
+.section-card:has(.section-body.open) .section-header { border-radius: 8px 8px 0 0; }
+.section-header-left  { flex: 1; min-width: 0; }
+.section-title  { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 3px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.section-desc   { font-size: 12px; color: #6B7280; line-height: 1.4; }
+.section-toggle { color: #6B7280; font-size: 18px; flex-shrink: 0; margin-top: 3px; }
+.section-body   { display: none; padding: 0 20px 20px; border-top: 1px solid #E5E7EB; }
+.section-body.open { display: block; }
+.section-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* Badges */
+.badge-new      { background: #DBEAFE; color: #1D4ED8; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 600; }
+.badge-optional { background: #F3F4F6; color: #6B7280;  border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 600; }
+.badge-required { background: #FEF2F2; color: #DC2626;  border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 600; }
+
+/* Section internals */
+.sub-heading { font-size: 13px; font-weight: 600; color: #111827; margin: 14px 0 4px; }
+.sub-desc    { font-size: 12px; color: #6B7280; margin-bottom: 10px; }
+.field-label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 4px; }
+.field-req   { color: #EF4444; margin-left: 1px; }
+.field-note  { font-size: 10px; color: #9CA3AF; font-weight: 400; font-style: italic; margin-left: 3px; }
+.form-input  { width: 100%; height: 34px; border: 1px solid #D1D5DB; border-radius: 4px; padding: 0 10px; font-size: 13px; color: #111827; font-family: 'Source Sans Pro', sans-serif; }
+.form-input:focus { outline: none; border-color: #0065FF; }
+.form-select { width: 100%; height: 34px; border: 1px solid #D1D5DB; border-radius: 4px; padding: 0 8px; font-size: 13px; color: #111827; background: #fff; font-family: 'Source Sans Pro', sans-serif; }
+.form-textarea { width: 100%; border: 1px solid #D1D5DB; border-radius: 4px; padding: 9px 11px; font-size: 13px; color: #111827; resize: vertical; font-family: 'Source Sans Pro', sans-serif; line-height: 1.55; }
+.form-textarea:focus { outline: none; border-color: #0065FF; }
+.form-textarea.flat-bottom { border-radius: 4px 4px 0 0; }
+.grid-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+.mt-8  { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.persona-dd { display: inline-flex; align-items: center; justify-content: space-between; border: 1px solid #D1D5DB; border-radius: 4px; padding: 5px 10px; cursor: pointer; background: #fff; width: 220px; gap: 8px; }
+.persona-dd-left { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #111827; }
+.persona-av { width: 24px; height: 24px; border-radius: 50%; background: #EF5350; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+.fmt-bar { display: flex; align-items: center; gap: 1px; border: 1px solid #D1D5DB; border-top: none; border-radius: 0 0 4px 4px; padding: 4px 8px; background: #F9FAFB; margin-bottom: 2px; }
+.fmt-btn { width: 24px; height: 24px; border: none; background: none; cursor: pointer; font-size: 12px; color: #374151; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: 'Source Sans Pro', sans-serif; }
+.fmt-btn:hover { background: #E5E7EB; }
+.content-list { border: 1px solid #D1D5DB; border-radius: 4px; overflow: hidden; }
+.content-list-hdr { padding: 7px 11px; background: #F9FAFB; border-bottom: 1px solid #D1D5DB; font-size: 11px; font-weight: 600; color: #6B7280; display: flex; align-items: center; gap: 8px; }
+.content-list-row { display: flex; align-items: center; padding: 8px 11px; border-bottom: 1px solid #F3F4F6; font-size: 12px; color: #374151; gap: 9px; }
+.content-list-row:last-child { border-bottom: none; }
+.badge-pdf { background: #EF4444; color: #fff; border-radius: 2px; padding: 1px 4px; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+.badge-ppt { background: #F97316; color: #fff; border-radius: 2px; padding: 1px 4px; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+.tip-banner { background: #EFF6FF; border-radius: 4px; padding: 8px 12px; font-size: 12px; color: #1E40AF; margin-top: 10px; display: flex; align-items: flex-start; gap: 6px; }
+.tip-banner i { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+.scorecard-empty { border: 1px solid #D1D5DB; border-radius: 4px; padding: 13px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B7280; cursor: pointer; background: #fff; }
+.scorecard-empty:hover { border-color: #93C5FD; background: #F9FAFB; }
+.sc-plus { width: 20px; height: 20px; border: 1.5px solid #D1D5DB; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #9CA3AF; flex-shrink: 0; }
+.ifthen-pair  { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin-bottom: 8px; }
+.ifthen-label { font-size: 11px; font-weight: 600; color: #6B7280; margin-bottom: 4px; }
+.win-row       { margin-bottom: 12px; }
+.win-row-label { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.win-row-note  { font-size: 11px; font-weight: 600; color: #6B7280; }
+.win-badge     { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.win-badge.win  { background: #DCFCE7; color: #16A34A; }
+.win-badge.lose { background: #FEE2E2; color: #DC2626; }
+.link-btn { background: none; border: none; color: #0065FF; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 3px 0; display: inline-flex; align-items: center; gap: 4px; }
+.link-btn:hover { text-decoration: underline; }
+.ktp-btn { background: none; border: none; color: #0065FF; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 4px 0; display: inline-flex; align-items: center; gap: 4px; }
+
+/* ── Direction B: conversation rules section ── */
+.conv-add-btn { background: none; border: none; color: #0065FF; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 4px 0; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; }
+.conv-add-btn:hover { text-decoration: underline; }
+
+/* Overlay dropdown — position:fixed so it floats over the scroll container */
+.conv-dropdown {
+  position: fixed;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.06);
+  z-index: 2000;
+  min-width: 268px;
+  overflow: hidden;
+  display: none;
+}
+.conv-dropdown.open { display: block; }
+.dd-header { padding: 9px 14px 7px; font-size: 11px; font-weight: 600; color: #9CA3AF; border-bottom: 1px solid #F3F4F6; text-transform: none; letter-spacing: 0; }
+.dd-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 10px 14px; cursor: pointer;
+  background: none; border: none; width: 100%; text-align: left;
+  font-family: 'Source Sans Pro', sans-serif;
+  border-bottom: 1px solid #F9FAFB;
+}
+.dd-item:last-child { border-bottom: none; }
+.dd-item:hover { background: #F3F4F6; }
+.dd-item-icon { color: #6B7280; font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+.dd-item-title { font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 1px; }
+.dd-item-desc  { font-size: 11px; color: #9CA3AF; }
+
+/* Sub-panels inside Conversation rules card */
+.sub-panel { border: 1px solid #E5E7EB; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.sub-panel-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; cursor: pointer; user-select: none; background: #FAFAFA;
+}
+.sub-panel-hdr:hover { background: #F3F4F6; }
+.sub-panel-hdr-left { display: flex; align-items: center; gap: 8px; }
+.sub-panel-title { font-size: 13px; font-weight: 600; color: #111827; }
+.sub-panel-hdr-right { display: flex; align-items: center; gap: 6px; }
+.sub-panel-body { display: none; padding: 12px 14px; border-top: 1px solid #E5E7EB; background: #fff; }
+.sub-panel-body.open { display: block; }
+.remove-btn { background: none; border: none; color: #D1D5DB; font-size: 18px; cursor: pointer; padding: 0; line-height: 1; display: flex; align-items: center; font-weight: 400; }
+.remove-btn:hover { color: #6B7280; }
+
+/* ── Direction A: inline stepper ── */
+.step-row-a   { display: flex; gap: 16px; align-items: stretch; }
+.step-col-a   { display: flex; flex-direction: column; align-items: center; width: 28px; flex-shrink: 0; padding-top: 14px; }
+.step-dot-a   { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+.step-dot-a.done { background: #22C55E; color: #fff; }
+.step-dot-a.todo { background: transparent; border: 2px solid #CFD4DA; }
+.step-line-a  { width: 0; border-left: 1.5px dashed #D1D5DB; flex: 1; margin: 4px 0 0; min-height: 16px; }
+.step-cards-a { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Direction A: evaluation treatment ── */
+.section-card.eval-required { border-left: 3px solid #0065FF; }
+
+
+/* ── Conversation quality header ── */
+.cq-header {
+  padding: 4px 0 0 0;
+  margin-bottom: 0;
+}
+.cq-header-left { display: flex; flex-direction: column; gap: 3px; }
+.conv-quality-title { font-size: 15px; font-weight: 600; color: #111827; }
+.conv-quality-sub   { font-size: 12px; color: #6B7280; line-height: 1.4; }
+.cq-header-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding-top: 2px; }
+
+/* ── CQ dot indicators ── */
+.cq-phase-dot { display: inline-flex; align-items: center; gap: 5px; }
+.cq-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #D1D5DB; background: transparent; display: inline-block; flex-shrink: 0; transition: background 0.2s, border-color 0.2s; }
+.cq-dot.active { background: #0065FF; border-color: #0065FF; }
+
+/* ── Phase badges ── */
+.phase-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.4px; display: inline-block; }
+.phase-start  { background: #EFF6FF; color: #1D4ED8; }
+.phase-middle { background: #FFFBEB; color: #B45309; }
+.phase-end    { background: #FAF5FF; color: #6D28D9; }
+
+/* ── Outcome copy group label ── */
+
+
+/* ── Arc tabs ── */
+.arc-tabs { display: flex; border-bottom: 1px solid #E5E7EB; margin-bottom: 0; }
+.arc-tab  {
+  background: none; border: none; padding: 10px 16px;
+  font-size: 12px; font-weight: 600; color: #6B7280; cursor: pointer;
+  font-family: 'Source Sans Pro', sans-serif;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  display: flex; align-items: center; gap: 4px;
+}
+.arc-tab:hover  { color: #374151; }
+.arc-tab.active { color: #0065FF; border-bottom-color: #0065FF; }
+.arc-panel      { display: none; padding: 14px 0 4px; }
+.arc-panel.open { display: block; }
+.arc-panel-desc { font-size: 12px; color: #6B7280; margin-bottom: 12px; padding: 8px 10px; background: #F9FAFB; border-radius: 6px; border-left: 2px solid #E5E7EB; }
+
+
+
+/* ── Setup screen ── */
+.wizard-heading { font-size: 24px; font-weight: 600; color: #111827; text-align: center; margin-bottom: 6px; }
+.wizard-sub     { font-size: 14px; color: #6B7280; text-align: center; margin-bottom: 20px; }
+.wizard-textarea {
+  width: 100%; border: 1px solid #D1D5DB; border-radius: 6px;
+  padding: 12px 14px; font-size: 14px; color: #111827;
+  resize: none; font-family: 'Source Sans Pro', sans-serif; line-height: 1.6;
+  transition: border-color 0.15s;
+}
+.wizard-textarea:focus { outline: none; border-color: #0065FF; box-shadow: 0 0 0 3px rgba(0,101,255,0.08); }
+.wizard-textarea::placeholder { color: #9CA3AF; }
+.field-section { margin-top: 20px; }
+.field-label-row { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sel-chip {
+  border: 1px solid #D1D5DB; border-radius: 20px;
+  padding: 6px 16px; font-size: 13px; color: #374151;
+  cursor: pointer; background: #fff; white-space: nowrap;
+  transition: border-color 0.1s, background 0.1s;
+}
+.sel-chip:hover    { border-color: #93C5FD; }
+.sel-chip.selected { border-color: #0065FF; background: #EFF6FF; color: #1D4ED8; font-weight: 600; }
+.optional-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 24px 0 0;
+}
+.optional-divider::before,
+.optional-divider::after { content: ''; flex: 1; height: 1px; background: #E5E7EB; }
+.optional-divider span { font-size: 11px; color: #9CA3AF; font-weight: 600; white-space: nowrap; letter-spacing: 0.3px; }
+.org-context-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; background: #F9FAFB;
+  border: 1px solid #E5E7EB; border-radius: 6px;
+  font-size: 13px; color: #374151;
+}
+.org-ctx-sep { color: #D1D5DB; }
+.org-edit-btn {
+  margin-left: auto; background: none; border: none;
+  color: #0065FF; font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 0;
+}
+.org-edit-btn:hover { text-decoration: underline; }
+
+/* ── Org context three-state ── */
+.org-toggle-wrap { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+.org-toggle-wrap input { display: none; }
+.org-toggle-track { width: 32px; height: 18px; background: #D1D5DB; border-radius: 9px; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.org-toggle-wrap input:checked + .org-toggle-track { background: #0065FF; }
+.org-toggle-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; transition: left 0.2s; }
+.org-toggle-wrap input:checked + .org-toggle-track .org-toggle-thumb { left: 16px; }
+.org-toggle-label { font-size: 12px; color: #6B7280; font-weight: 400; }
+.org-context-box { border: 1px solid #E5E7EB; border-radius: 6px; padding: 10px 12px; margin-top: 8px; background: #fff; }
+.org-source-label { font-size: 11px; color: #6B7280; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.org-source-override { color: #B45309; }
+.org-box-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.org-system-row { display: flex; gap: 8px; font-size: 12px; line-height: 1.5; }
+.org-system-key { color: #9CA3AF; width: 100px; flex-shrink: 0; }
+.org-system-val { color: #111827; }
+.org-values-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #111827; font-weight: 600; margin-bottom: 8px; }
+.org-value { color: #111827; }
+.org-ctx-sep { color: #D1D5DB; }
+.org-override-btn { background: none; border: none; color: #0065FF; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 0; }
+.org-override-btn:hover { text-decoration: underline; }
+.org-override-fields { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
+.org-field-label { font-size: 11px; font-weight: 600; color: #6B7280; display: block; margin-bottom: 3px; }
+.org-field-input { width: 100%; height: 30px; border: 1px solid #D1D5DB; border-radius: 4px; padding: 0 8px; font-size: 12px; color: #111827; font-family: 'Source Sans Pro', sans-serif; }
+.org-field-input:focus { outline: none; border-color: #0065FF; }
+.org-ref-row { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #F3F4F6; }
+.org-ref-label { font-size: 11px; color: #9CA3AF; white-space: nowrap; }
+.org-ref-value { font-size: 11px; color: #9CA3AF; flex: 1; }
+.org-reset-btn { background: none; border: none; color: #0065FF; font-size: 11px; font-weight: 600; cursor: pointer; font-family: 'Source Sans Pro', sans-serif; padding: 0; white-space: nowrap; }
+.org-reset-btn:hover { text-decoration: underline; }
+.org-excluded-box { display: flex; align-items: center; gap: 8px; background: #F9FAFB; color: #9CA3AF; font-size: 13px; }
+
+/* ── Tooltip ── */
+.tip-wrap { position: relative; display: inline-flex; align-items: center; }
+.tip-wrap .tip-text {
+  visibility: hidden; opacity: 0;
+  position: absolute; bottom: calc(100% + 7px); left: 50%;
+  transform: translateX(-50%);
+  background: #1E2533; color: #fff; font-size: 11px; line-height: 1.5;
+  padding: 7px 10px; border-radius: 5px;
+  width: 220px; text-align: center;
+  pointer-events: none; transition: opacity 0.15s;
+  z-index: 200;
+}
+.tip-wrap .tip-text::after {
+  content: ''; position: absolute; top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: #1E2533;
+}
+.tip-wrap:hover .tip-text { visibility: visible; opacity: 1; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="hdr-icon"><i class="ti ti-message-2"></i></div>
+    <div class="hdr-info">
+      <div class="hdr-title">VelocityPro: Handling proposal-stage objections</div>
+      <div class="hdr-sub">Role-play</div>
+    </div>
+    <span class="hdr-saved">Saved</span>
+    <button class="hdr-done">Done</button>
+  </header>
+
+  <div class="app-body">
+
+    <!-- ══ SETUP ══ -->
+    <div class="screen active" id="screen-setup">
+      <aside class="setup-side"></aside>
+      <div class="setup-main">
+        <div class="step-bar">
+          <div class="step-bar-top"><span class="step-bar-icon"><i class="ti ti-sparkles"></i></span><span class="step-bar-label">Set up your role-play</span></div>
+          <div class="step-progress"><span class="step-progress-fill" style="width:100%"></span></div>
+          <div class="step-count">Step 1 of 1</div>
+        </div>
+        <div class="setup-scroll">
+          <div class="setup-body">
+
+            <h1 class="wizard-heading">What is your role-play about?</h1>
+            <p class="wizard-sub">We’ll set up your role-play with Aura based on your input.</p>
+
+            <textarea class="wizard-textarea" id="scenario-desc" rows="4"
+              placeholder="Describe the scenario, who the rep is speaking with, and what they should practice…"></textarea>
+
+            <!-- Optional divider -->
+            <div class="optional-divider"><span>Optional</span></div>
+
+            <!-- Scenario type -->
+            <div class="field-section" style="margin-top:16px;">
+              <div class="field-label-row">Scenario type</div>
+              <div class="chip-row">
+                <div class="sel-chip scenario-chip" data-scenario="cold" onclick="pickScenario(this)">Cold call</div>
+                <div class="sel-chip scenario-chip" data-scenario="pitch" onclick="pickScenario(this)">Pitch</div>
+                <div class="sel-chip scenario-chip" data-scenario="discovery" onclick="pickScenario(this)">Discovery</div>
+                <div class="sel-chip scenario-chip selected" data-scenario="objection" onclick="pickScenario(this)">Objection handling</div>
+                <div class="sel-chip scenario-chip" data-scenario="pricing" onclick="pickScenario(this)">Pricing and negotiation</div>
+
+              </div>
+            </div>
+
+            <!-- Sales stage -->
+            <div class="field-section" style="margin-top:16px;">
+              <div class="field-label-row">Sales stage</div>
+              <div class="chip-row">
+                <div class="sel-chip stage-chip" data-stage="first" onclick="pickStage(this)">First touch</div>
+                <div class="sel-chip stage-chip" data-stage="early" onclick="pickStage(this)">Early stage</div>
+                <div class="sel-chip stage-chip" data-stage="mid" onclick="pickStage(this)">Mid-cycle</div>
+                <div class="sel-chip stage-chip selected" data-stage="late" onclick="pickStage(this)">Late-stage / close</div>
+                <div class="sel-chip stage-chip" data-stage="expansion" onclick="pickStage(this)">Expansion</div>
+              </div>
+            </div>
+
+            <!-- Org context -->
+            <div class="field-section" style="margin-top:16px;padding-bottom:8px;">
+              <div class="field-label-row">Org context</div>
+
+              <!-- Included: system values -->
+              <div id="org-system" class="org-context-box">
+                <div class="org-box-header">
+                  <div class="org-source-label" style="margin-bottom:0;"><i class="ti ti-settings" style="font-size:12px;"></i> Set by your organization</div>
+                  <label class="org-toggle-wrap" aria-label="Include org context">
+                    <input type="checkbox" id="org-toggle" checked onchange="toggleOrgContext(this)">
+                    <span class="org-toggle-track"><span class="org-toggle-thumb"></span></span>
+                  </label>
+                </div>
+                <div class="org-system-fields">
+                  <div class="org-system-row"><span class="org-system-key">Company</span><span class="org-system-val">VelocityPro</span></div>
+                  <div class="org-system-row"><span class="org-system-key">Industry</span><span class="org-system-val">Software</span></div>
+                  <div class="org-system-row"><span class="org-system-key">What you sell</span><span class="org-system-val">Sales Intelligence platform for revenue teams</span></div>
+                  <div class="org-system-row"><span class="org-system-key">Competitors</span><span class="org-system-val">PipelineIQ, Clari, Gong</span></div>
+                </div>
+                <div class="tip-wrap">
+                  <button class="org-override-btn" onclick="startOverride()">Edit</button>
+                  <span class="tip-text">Changes here only apply to this role-play. Your organization's settings won't be affected.</span>
+                </div>
+              </div>
+              <!-- Override: editable fields -->
+              <div id="org-override" class="org-context-box" style="display:none;">
+                <div class="org-source-label org-source-override"><i class="ti ti-pencil" style="font-size:12px;"></i> Customized for this role-play</div>
+                <div class="org-override-fields">
+                  <div><label class="org-field-label">Company name</label><input class="org-field-input" type="text" value="VelocityPro"></div>
+                  <div><label class="org-field-label">Industry</label><input class="org-field-input" type="text" value="Software"></div>
+                  <div style="grid-column:1/-1;"><label class="org-field-label">What do you sell?</label><input class="org-field-input" type="text" value="Sales Intelligence platform for revenue teams"></div>
+                  <div style="grid-column:1/-1;"><label class="org-field-label">Who are your competitors?</label><input class="org-field-input" type="text" value="PipelineIQ, Clari, Gong"></div>
+                </div>
+                <div class="org-ref-row">
+                  <span class="org-ref-label">Your org's defaults</span>
+                  <button class="org-reset-btn" onclick="resetOverride()">Restore</button>
+                </div>
+              </div>
+              <!-- Excluded -->
+              <div id="org-excluded" class="org-context-box org-excluded-box" style="display:none;">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <i class="ti ti-eye-off" style="font-size:13px;color:#9CA3AF;"></i>
+                    <span>Org context will not be included in this role-play.</span>
+                  </div>
+                  <label class="org-toggle-wrap" aria-label="Include org context">
+                    <input type="checkbox" onchange="toggleOrgContext(this)">
+                    <span class="org-toggle-track"><span class="org-toggle-thumb"></span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="setup-footer">
+          <button class="btn-ghost" type="button">Create manually</button>
+          <button class="btn-primary" type="button" onclick="goToEditor()">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ EDITOR ══ -->
+    <div class="screen" id="editor-main">
+      <div class="editor-main">
+        <div class="ctx-strip">
+          <span class="ctx-label">Scenario</span>
+          <div class="ctx-pill"><i class="ti ti-phone-call"></i>Objection handling</div>
+          <div class="ctx-pill"><i class="ti ti-git-branch"></i>Late-stage / close</div>
+          <div class="ctx-pill"><i class="ti ti-building"></i>VelocityPro · Mid-market</div>
+        </div>
+        <div class="editor-scroll">
+
+          <!-- Overview -->
+          <div class="step-row-a">
+            <div class="step-col-a"><div class="step-dot-a done"><i class="ti ti-check" style="font-size:10px"></i></div><div class="step-line-a"></div></div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Overview</div><div class="section-desc">Create a brief overview of this role-play. Users will see this before starting and can reference it during the session.</div></div>
+                  <i class="ti ti-chevron-up section-toggle"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Describe the scenario and goals as instructions for the user <span class="field-req">*</span></div>
+                  <textarea class="form-textarea flat-bottom" rows="4">You’re on a follow-up call with the VP of Sales at a mid-market SaaS company evaluating VelocityPro after a successful demo. They’ve come back with concerns: VelocityPro is priced ~30% above PipelineIQ. Your goal is to address their pricing objections, neutralize the incumbent comparison, and secure a clear next step.</textarea>
+                  <div class="fmt-bar"><button class="fmt-btn"><i class="ti ti-arrow-back-up"></i></button><button class="fmt-btn"><i class="ti ti-arrow-forward-up"></i></button><button class="fmt-btn" style="font-weight:700">B</button><button class="fmt-btn" style="font-style:italic">I</button><button class="fmt-btn" style="text-decoration:underline">U</button><button class="fmt-btn" style="text-decoration:line-through">S</button><button class="fmt-btn"><i class="ti ti-list-numbers"></i></button><button class="fmt-btn"><i class="ti ti-list"></i></button><button class="fmt-btn"><i class="ti ti-link"></i></button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Persona -->
+          <div class="step-row-a">
+            <div class="step-col-a"><div class="step-dot-a done"><i class="ti ti-check" style="font-size:10px"></i></div><div class="step-line-a"></div></div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Persona</div><div class="section-desc">Define the AI persona’s role, situation, and the attitudes or characteristics to embody.</div></div>
+                  <i class="ti ti-chevron-up section-toggle"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Select your AI persona</div>
+                  <div style="margin-bottom:12px;"><label class="field-label">AI persona</label><div class="persona-dd"><div class="persona-dd-left"><div class="persona-av">RS</div>Ryan Stone</div><i class="ti ti-chevron-down" style="font-size:14px;color:#6B7280;"></i></div></div>
+                  <div class="grid-3" style="margin-bottom:12px;">
+                    <div><label class="field-label">Title <span class="field-req">*</span></label><input class="form-input" type="text" value="VP of Sales"></div>
+                    <div><label class="field-label">Company name <span class="field-req">*</span></label><input class="form-input" type="text" value="Northwind Software"></div>
+                    <div><label class="field-label">Demeanor</label><select class="form-select"><option>Professional</option><option selected>Skeptical</option><option>Enthusiastic</option><option>Analytical</option><option>Direct</option><option>Casual</option><option>Indifferent</option></select></div>
+                  </div>
+                  <label class="field-label">Describe who the AI persona is and how it should respond. Use ‘You’ statements. <span class="field-req">*</span></label>
+                  <textarea class="form-textarea" rows="3">You are Ryan Stone, VP of Sales at Northwind Software. You attended VelocityPro’s demo two weeks ago and were genuinely impressed, but the proposal landed 30% higher than your current PipelineIQ renewal. You need to justify the premium to your CFO before signing anything.</textarea>
+                  <div class="mt-8"><label class="field-label">Needs and challenges <span class="field-note">(new)</span></label><textarea class="form-textarea" rows="2">Reduce manual rep overhead. Improve forecast accuracy. Must justify new spend to a cost-sensitive CFO.</textarea></div>
+                  <div class="tip-banner"><i class="ti ti-info-circle"></i><span>Learn more about setting context <a href="#" style="color:#1D4ED8;font-weight:600;">here.</a></span></div>
+                  <div class="sub-heading mt-12">Select content the AI persona should know</div>
+                  <div class="sub-desc">The AI may reference this content naturally during the conversation.</div>
+                  <div class="content-list">
+                    <div class="content-list-hdr"><input type="checkbox"><span>Name</span></div>
+                    <div class="content-list-row"><input type="checkbox"><span class="badge-pdf">PDF</span><span style="flex:1;">Northwind Software — Discovery Call Recap.pdf</span><i class="ti ti-minus-circle" style="color:#D1D5DB;font-size:17px;"></i></div>
+                    <div class="content-list-row"><input type="checkbox"><span class="badge-ppt">PPT</span><span style="flex:1;">Brightline Software — VelocityPro migration case study</span><i class="ti ti-minus-circle" style="color:#D1D5DB;font-size:17px;"></i></div>
+                  </div>
+                  <button class="link-btn mt-8" type="button"><i class="ti ti-plus"></i> Add content</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evaluation -->
+          <div class="step-row-a">
+            <div class="step-col-a"><div class="step-dot-a todo" id="eval-dot-main"></div></div>
+            <div class="step-cards-a">
+              <div class="section-card">
+                <div class="section-header" onclick="toggle(this)" aria-expanded="true">
+                  <div class="section-header-left"><div class="section-title">Evaluation</div><div class="section-desc">Define how the user’s performance is evaluated. These settings determine the feedback and scores they receive.</div></div>
+                  <i class="ti ti-chevron-up section-toggle"></i>
+                </div>
+                <div class="section-body open">
+                  <div class="sub-heading">Scorecard <span class="field-req">*</span></div>
+                  <div class="sub-desc">Create a scorecard to evaluate rep performance. Users will see their scores and feedback after each attempt.</div>
+                  <div class="scorecard-empty" onclick="completeEval('eval-dot-main')" role="button" tabindex="0"><div class="sc-plus"><i class="ti ti-plus" style="font-size:16px;"></i></div>Scorecard</div>
+                  <div class="sub-heading" style="margin-top:18px;">Key talking points</div>
+                  <div class="sub-desc">Add key topics the user should address. Used for qualitative feedback, but not scored.</div>
+                  <button class="ktp-btn" type="button"><i class="ti ti-plus"></i> Add talking point</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversation quality -->
+          <div style="padding-left:44px;display:flex;flex-direction:column;gap:16px;">
+            <div class="cq-header">
+              <div class="cq-header-left">
+                <div class="conv-quality-title">Conversation quality</div>
+                <div class="conv-quality-sub">Configure each phase to make Aura respond more accurately throughout the call.</div>
+              </div>
+            </div>
+            <div class="section-card phase-card" id="phase-card-start">
+              <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                <div class="section-header-left">
+                  <div class="section-title"><span class="phase-badge phase-start">START</span> Opening line</div>
+                  <div class="section-desc">Set a specific opening so your reps face a realistic, intentional start — not a generic AI greeting.</div>
+                </div>
+                <i class="ti ti-chevron-down section-toggle"></i>
+              </div>
+              <div class="section-body">
+                  <label class="field-label">How the call opens</label>
+                  <textarea class="form-textarea" rows="2" placeholder="“Thanks for making time. Look — I liked the demo, but the number is higher than I expected. Help me understand why it’s worth it.”"></textarea>
+                  <div class="mt-8"><label class="field-label">Questions to surface (if earned)</label><textarea class="form-textarea" rows="2" placeholder="• What’s the real ROI here?&#10;• Why is this worth more than PipelineIQ?"></textarea></div>
+                  <div class="mt-8"><label class="field-label">Objections to raise (in order)</label><textarea class="form-textarea" rows="3" placeholder="1. “It’s more than I budgeted for.”&#10;2. “PipelineIQ is significantly cheaper.”&#10;3. “I’d have to justify this to my CFO.”"></textarea></div>
+              </div>
+            </div>
+            <div class="section-card phase-card" id="phase-card-middle">
+              <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                <div class="section-header-left">
+                  <div class="section-title"><span class="phase-badge phase-middle">MIDDLE</span> Behavioral guidance</div>
+                  <div class="section-desc">Define how the persona reacts to what your reps actually do. The more specific your conditions, the sharper the practice.</div>
+                </div>
+                <i class="ti ti-chevron-down section-toggle"></i>
+              </div>
+              <div class="section-body">
+                  <div class="ifthen-pair"><div><div class="ifthen-label">If the rep…</div><textarea class="form-textarea" rows="2" placeholder="immediately offers a discount"></textarea></div><div><div class="ifthen-label">Then the persona…</div><textarea class="form-textarea" rows="2" placeholder="“If you dropped that fast, was the price ever real?”"></textarea></div></div>
+                  <div class="ifthen-pair"><div><div class="ifthen-label">If the rep…</div><textarea class="form-textarea" rows="2" placeholder="asks what’s driving the budget concern"></textarea></div><div><div class="ifthen-label">Then the persona…</div><textarea class="form-textarea" rows="2" placeholder="Engages openly and reveals the CFO pressure"></textarea></div></div>
+                  <button class="link-btn" style="margin-top:4px;"><i class="ti ti-plus"></i> Add condition</button>
+              </div>
+            </div>
+            <div class="section-card phase-card" id="phase-card-end">
+              <div class="section-header" onclick="toggle(this)" aria-expanded="false">
+                <div class="section-header-left">
+                  <div class="section-title"><span class="phase-badge phase-end">END</span> How it ends</div>
+                  <div class="section-desc">Set how the conversation closes and how long it runs. Clear win states give reps unambiguous, actionable feedback.</div>
+                </div>
+                <i class="ti ti-chevron-down section-toggle"></i>
+              </div>
+              <div class="section-body">
+                  <div class="win-row"><div class="win-row-label"><span class="win-badge win">Win</span><span class="win-row-note">How the conversation ends successfully</span></div><textarea class="form-textarea" rows="2" placeholder="Rep defends value or trades a fair concession → “Send me the updated proposal.”"></textarea></div>
+                  <div class="win-row"><div class="win-row-label"><span class="win-badge lose">No win</span><span class="win-row-note">How the conversation ends without success</span></div><textarea class="form-textarea" rows="2" placeholder="Rep caves on price with nothing in return → “Let me think about it.”"></textarea></div>
+                  <div style="margin-top:12px;"><label class="field-label">Time limit</label><select class="form-select" style="width:180px;"><option>No time limit</option><option>3 min</option><option>5 min</option><option>10 min</option><option>15 min</option></select></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:20px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<script>
+function toggleOrgContext(cb) {
+  var sys = document.getElementById('org-system');
+  var ovr = document.getElementById('org-override');
+  var exc = document.getElementById('org-excluded');
+  var lbl = document.getElementById('org-toggle-label');
+  var included = cb.checked;
+  // sync both toggles
+  document.querySelectorAll('#org-toggle, #org-excluded input[type=checkbox]').forEach(function(t) { t.checked = included; });
+  if (included) {
+    sys.style.display = ''; ovr.style.display = 'none'; exc.style.display = 'none';
+    if (lbl) lbl.textContent = 'Included';
+  } else {
+    sys.style.display = 'none'; ovr.style.display = 'none'; exc.style.display = '';
+  }
+}
+function startOverride() {
+  document.getElementById('org-system').style.display = 'none';
+  document.getElementById('org-override').style.display = '';
+}
+function resetOverride() {
+  document.getElementById('org-override').style.display = 'none';
+  document.getElementById('org-system').style.display = '';
+}
+
+/* ── Navigation ── */
+function goToEditor() {
+  document.getElementById('screen-setup').classList.remove('active');
+  document.getElementById('editor-main').classList.add('active');
+}
+
+/* ── Scenario → stage mapping + placeholder ── */
+var STAGE_FOR = { cold:'first', pitch:'early', discovery:'early', objection:'late', pricing:'late', custom:null };
+var PLACEHOLDER_FOR = {
+  cold:      'A prospect who wasn’t expecting your call and has low patience. You have 90 seconds to earn their attention with something specific and relevant…',
+  pitch:     'A buyer who’s seen some early information and agreed to hear more. They’re evaluating you against alternatives and haven’t committed to anything yet…',
+  discovery: 'An early-stage prospect who may have a problem you can solve, but hasn’t started actively looking for solutions. The rep needs to surface the pain through sharp questions…',
+  objection: 'A prospect who came back after a strong demo with concerns — pricing, a competitor comparison, or internal timing. They’re interested but not yet convinced…',
+  pricing:   'A buyer who’s ready to move but pushing back on price or asking for concessions. The rep needs to hold value without losing the deal or burning the relationship…',
+  custom:    'Describe the scenario, who the rep is speaking with, and what they should practice…'
+};
+
+function pickScenario(el) {
+  var wasSelected = el.classList.contains('selected');
+  document.querySelectorAll('.scenario-chip').forEach(function(c) { c.classList.remove('selected'); });
+  if (!wasSelected) {
+    el.classList.add('selected');
+    var key = el.dataset.scenario;
+    var ta = document.getElementById('scenario-desc');
+    if (ta) ta.placeholder = PLACEHOLDER_FOR[key] || PLACEHOLDER_FOR.custom;
+    var suggested = STAGE_FOR[key];
+    if (suggested) {
+      document.querySelectorAll('.stage-chip').forEach(function(c) {
+        c.classList.remove('selected');
+        if (c.dataset.stage === suggested) c.classList.add('selected');
+      });
+    }
+  }
+}
+
+function pickStage(el) {
+  var wasSelected = el.classList.contains('selected');
+  document.querySelectorAll('.stage-chip').forEach(function(c) { c.classList.remove('selected'); });
+  if (!wasSelected) el.classList.add('selected');
+}
+
+/* ── Editor interactions ── */
+function toggle(header) {
+  var body = header.nextElementSibling;
+  var icon = header.querySelector('.section-toggle');
+  var isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  header.setAttribute('aria-expanded', String(!isOpen));
+  if (icon) { icon.classList.toggle('ti-chevron-up', !isOpen); icon.classList.toggle('ti-chevron-down', isOpen); }
+  if (header.closest('.phase-card')) updateCQProgress();
+}
+function updateCQProgress() {
+  ['start','middle','end'].forEach(function(p) {
+    var card = document.getElementById('phase-card-' + p);
+    var dot  = document.getElementById('dot-' + p);
+    if (!card || !dot) return;
+    var body = card.querySelector('.section-body');
+    dot.className = 'cq-dot' + (body && body.classList.contains('open') ? ' active' : '');
+  });
+}
+function completeEval(dotId) {
+  var dot = document.getElementById(dotId);
+  if (dot) { dot.classList.remove('todo'); dot.classList.add('done'); dot.innerHTML = '<i class="ti ti-check" style="font-size:10px"></i>'; }
+}
+</script>
+</body>
+</html>
